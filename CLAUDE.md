@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `apps/android`：`core`（Rust crate：Engine 装配 + `Session` + JNI，编成 `libkasm_android.so`）+ `app`（Kotlin `InputMethodService` 壳，自绘键盘，候选条贴渲染器位图）；Gradle 构建时自动跑 `cargo ndk`，见 `apps/android/README.md`。
 - `apps/harmony`：HarmonyOS NEXT 的 PoC 壳：ArkTS 输入法扩展 + ArkUI 键盘 + NAPI 调 Rust 引擎（`core`），能构建 HAP；未签名、未真机，五套词库随包解到沙箱，见 `apps/harmony/README.md`。
 - `tools/dict-convert`、`tools/gloss-gen`、`tools/corpus`：产品数据生成（词库 / 语言模型 / 释义表 / emoji / 英文词表），输出到 `data/generated/`（gitignore）；`tools/release` / `tools/release-sign` 负责发版与更新签名，`tools/eval` 放评测脚本。
-- `assets/`：随包数据源与样例，各目录有 README 写来源与许可。雾凇拼音（GPL）已彻底移除，不要再引入。
+- `assets/`：随包数据源与样例，各目录有 README 写来源与许可。雾凇拼音（GPL-3.0）的 `cn_dicts` / `en_dicts` 词频与词条已按维护者决定并入，来源与重建方式见 `assets/lexicon/KASM.md` 和 `tools/import-rime-ice.py`；不要再把整套 `rime-ice-main/` 原样提交。
 
 `docs/` 分四类（索引在 `docs/README.md`）：`design/` 设计与决定、`plan/` 路线与待办、`notes/` 工程记录（性能、复盘、踩坑、crate 实现要点）、
 `user/` 用户文档（官网构建时拉取渲染，约定见 `docs/user/README.md`，措辞面向用户、不出现实现词）。

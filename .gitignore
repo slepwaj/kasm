@@ -1,10 +1,11 @@
-﻿/target
+/target
 **/*.rs.bk
 .DS_Store
 *.app
 .env
 /logs
 /data
+/rime-ice-main/
 .playwright-mcp/
 __pycache__/
 

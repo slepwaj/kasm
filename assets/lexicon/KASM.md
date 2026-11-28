@@ -69,3 +69,7 @@ cargo run --release -p kasm-dict-convert -- pack dict --name KASM基础词库 --
 
 读音来自 Unihan（`data/unihan/Unihan_Readings.txt`，从 https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip 解出，Unicode License v3）；
 多音字词的读音由 LLM 标注后逐字对照 Unihan 校验。最终的基础词库 `dict.tsv` 与拆出的领域词库 `dicts/*.tsv` 也随仓库放在这个目录，没有语料和 API 也能直接打包。
+
+### 雾凇拼音词频与词条（2026-11）
+
+按维护者决定，从 ime-ice-main（GPL-3.0）的 cn_dicts/base.dict.yaml、ext.dict.yaml、8105.dict.yaml 并入新词与词频，并用词频校正各方案已有词；en_dicts/en.dict.yaml、en_ext.dict.yaml 补入英文词。重建脚本是 	ools/import-rime-ice.py，它只读仓库根目录的 ime-ice-main/，生成 ssets/lexicon/*.tsv，不把原 YAML 复制进包。新词的声调按 crates/kasm-core/data/tones.tsv 补；已在 KASM 词库里、音节底子相同的词只更新词频，不按第二读另加一条。

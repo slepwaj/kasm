@@ -843,3 +843,7 @@ Xina 切拼（`core/src/xina_qiepin/`）：`常用字表_Xina切拼.xlsx` 的 27
 ### 长词候选优先（2026-11）
 
 拼音 / 罗马字词级候选里，如果第一条是中文词，第四条起读音能拼回整段输入、且比第一条长的中文词最多提前两条到第四位（xian 的 西安、西岸）。只移这种整段本身的另一种读法，不许多出音节的补全；整句、英文、emoji、自定义短语不参与。实现见 engine/query/mod.rs::prefer_long_words，测试见 engine/tests/lookup.rs::full_input_long_words_are_lifted_after_the_first_three。
+
+### 雾凇词频导入（2026-11）
+
+	ools/import-rime-ice.py 从 ime-ice-main/cn_dicts/{base,ext,8105}.dict.yaml 并入新词与词频：主词库新词用 	ones.tsv 补声调；同词已有不同调型的读法时只更新词频，避免 商量 多出 liang5。各罗马字方案只校正已有词的词频，不猜新读音；en_dicts 只补缺失英文词。脚本不复制原 YAML，来源与许可见 ssets/lexicon/KASM.md 与 ime-ice-LICENSE.txt。
