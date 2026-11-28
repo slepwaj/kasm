@@ -839,3 +839,7 @@ Xina 切拼（`core/src/xina_qiepin/`）：`常用字表_Xina切拼.xlsx` 的 27
 `tools/build-wugniu.py` 从 `tools/source/wugniu/wugniu_suwu.dict.yaml` 生成 `assets/lexicon/wugniu.tsv`
 （26,092 条，含 `tools/source/wugniu/fuzzy.tsv` 展开的等价拼写）与 1,716 个音节
 （`data/wugniu-syllables.txt`）；`Engine::set_wugniu` 打开。模糊规则按方案各自一份，互不影响。
+
+### 长词候选优先（2026-11）
+
+拼音 / 罗马字词级候选里，如果第一条是中文词，第四条起读音能拼回整段输入、且比第一条长的中文词最多提前两条到第四位（xian 的 西安、西岸）。只移这种整段本身的另一种读法，不许多出音节的补全；整句、英文、emoji、自定义短语不参与。实现见 engine/query/mod.rs::prefer_long_words，测试见 engine/tests/lookup.rs::full_input_long_words_are_lifted_after_the_first_three。

@@ -67,6 +67,7 @@ impl Engine {
             self.insert_custom_phrases(&mut query.candidates.items);
         }
         self.rerank_choices(&mut query.candidates.items);
+        prefer_long_words(&mut query.candidates.items, &self.composition.scope());
         trim_sentence_alternates(&mut query.candidates.items);
         query.spelled = result::spelling_for(&query.segmentations, query.candidates.items.first());
         // 给输入日志留个摘要：上屏时才知道选了什么，这里才知道看到了什么
@@ -153,6 +154,40 @@ pub(super) fn chinese_candidate(item: &Scored<'_>, aux_code: Option<&str>) -> Ca
         reading: None,
         translation: None,
         aux_code: aux_code.map(str::to_owned),
+    }
+}
+
+/// 长词优先：词级候选里第一条是中文词时，把第 4 位以后、读音正好拼回整段输入
+/// 且比它长的中文词最多提两条到第 4 位。
+///
+/// 只提「整段输入本来就有的另一种读法」（`xian` 的 西安），不提多出音节的补全
+/// （`shishan` 的 时尚潮流），也不碰整句、英文、emoji 与自定义短语；这是 KASM
+/// 既有「单字先于猜测长词」规则之外的一小块长词优先。
+fn prefer_long_words(items: &mut Vec<Candidate>, keys: &str) {
+    if items.len() <= 3 || items[0].kind != CandidateKind::Chinese {
+        return;
+    }
+    let first_length = items[0].text.chars().count();
+    let mut moved = Vec::new();
+    let mut index = 3;
+    while index < items.len() && moved.len() < 2 {
+        let candidate = &items[index];
+        let plain = candidate
+            .text
+            .chars()
+            .all(|character| !character.is_ascii_alphanumeric());
+        if candidate.kind == CandidateKind::Chinese
+            && plain
+            && candidate.text.chars().count() > first_length
+            && candidate.syllables.concat() == keys
+        {
+            moved.push(items.remove(index));
+        } else {
+            index += 1;
+        }
+    }
+    for (offset, candidate) in moved.into_iter().enumerate() {
+        items.insert(3 + offset, candidate);
     }
 }
 

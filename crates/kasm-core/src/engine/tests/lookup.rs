@@ -642,3 +642,13 @@ fn many_whole_words_still_leave_room_for_single_chars() {
         "{all:?}"
     );
 }
+
+#[test]
+fn full_input_long_words_are_lifted_after_the_first_three() {
+    let dictionary = concat!(
+        "先\txian\t9000\n县\txian\t8000\n线\txian\t7000\n现\txian\t6000\n",
+        "西安\txi an\t100\n西岸\txi an\t90\n",
+    );
+    let all = texts_in(dictionary, "xian");
+    assert_eq!(all[3], "西安", "{all:?}");
+}
