@@ -26,6 +26,7 @@ import app.kasm.inputmethod.panel.clipboard.PiecesPanel
 import app.kasm.inputmethod.panel.editor.FloatingEditor
 import app.kasm.inputmethod.settings.BottomAction
 import app.kasm.inputmethod.settings.Settings
+import app.kasm.inputmethod.theme.CustomBackground
 import app.kasm.inputmethod.theme.Palette
 
 /**
@@ -45,6 +46,16 @@ class InputPanel(
 
     val bar = CandidateBarView(context, palette, settings.textSize.scale, stripSource, settings.toolbar, barListener)
     val keyboard = KeyboardView(context, palette, settings, keyboardListener)
+
+    init {
+        refreshBackgrounds()
+    }
+
+    /** 设置页换过背景图后，键盘下次显示时重新读私有目录里的文件。 */
+    fun refreshBackgrounds() {
+        keyboard.setCustomBackground(CustomBackground.load(context, Settings.KEY_KEYBOARD_BACKGROUND))
+        keyboard.setKeyBackground(CustomBackground.load(context, Settings.KEY_KEY_BACKGROUND))
+    }
 
     /** 开着的面板；null 是键盘。 */
     var openPanel: PanelKind? = null

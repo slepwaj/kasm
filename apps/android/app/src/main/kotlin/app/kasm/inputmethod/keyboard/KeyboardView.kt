@@ -2,7 +2,13 @@ package app.kasm.inputmethod.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
@@ -25,7 +31,7 @@ import kotlin.math.abs
 @SuppressLint("ViewConstructor")
 class KeyboardView(
     context: Context,
-    palette: Palette,
+    private val palette: Palette,
     private val settings: Settings,
     private val listener: Listener,
 ) : View(context) {
@@ -59,6 +65,9 @@ class KeyboardView(
 
     private val metrics = KeyboardMetrics(resources.displayMetrics.density, settings.heightPercent)
     private val painter = KeyPainter(palette, metrics, settings.keyTextSize.scale)
+    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val backgroundClip = Path()
+    private var customBackground: Bitmap? = null
     private val side = SideColumn(metrics.density) { item ->
         tapFeedback()
         listener.onSideItem(item)
@@ -174,6 +183,10 @@ class KeyboardView(
     val baseHeight: Float get() = metrics.baseHeight
 
     init {
+        applyThemeBackground()
+    }
+
+    private fun applyThemeBackground() {
         if (palette.glass) {
             val radius = 24f * resources.displayMetrics.density
             background = android.graphics.drawable.GradientDrawable(
@@ -189,6 +202,24 @@ class KeyboardView(
         } else {
             setBackgroundColor(palette.board)
         }
+    }
+
+    /** 用户上传的整块键盘背景；null 恢复当前主题底色。 */
+    fun setCustomBackground(bitmap: Bitmap?) {
+        customBackground = bitmap
+        if (bitmap == null) {
+            applyThemeBackground()
+        } else {
+            background = null
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        invalidate()
+    }
+
+    /** 用户上传的键位皮肤；null 恢复主题键色。 */
+    fun setKeyBackground(bitmap: Bitmap?) {
+        painter.keyBackground = bitmap
+        invalidate()
     }
 
     fun setRows(rows: List<List<Key>>, side: Boolean = false) {
@@ -222,7 +253,36 @@ class KeyboardView(
         invalidate()
     }
 
+    private fun drawBackground(canvas: Canvas, bitmap: Bitmap) {
+        val width = width.toFloat()
+        val height = height.toFloat()
+        if (width <= 0f || height <= 0f) return
+        val radius = 24f * resources.displayMetrics.density
+        canvas.save()
+        if (palette.glass) {
+            backgroundClip.reset()
+            backgroundClip.addRoundRect(
+                RectF(0f, 0f, width, height),
+                floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f),
+                Path.Direction.CW,
+            )
+            canvas.clipPath(backgroundClip)
+        }
+        val scale = maxOf(width / bitmap.width, height / bitmap.height)
+        val sourceWidth = (width / scale).coerceAtMost(bitmap.width.toFloat())
+        val sourceHeight = (height / scale).coerceAtMost(bitmap.height.toFloat())
+        val source = Rect(
+            ((bitmap.width - sourceWidth) / 2f).toInt(),
+            ((bitmap.height - sourceHeight) / 2f).toInt(),
+            ((bitmap.width + sourceWidth) / 2f).toInt(),
+            ((bitmap.height + sourceHeight) / 2f).toInt(),
+        )
+        canvas.drawBitmap(bitmap, source, RectF(0f, 0f, width, height), backgroundPaint)
+        canvas.restore()
+    }
+
     override fun onDraw(canvas: Canvas) {
+        customBackground?.let { drawBackground(canvas, it) }
         for (slot in slots) painter.drawKey(canvas, slot, down = pressed.containsValue(slot))
         if (side.enabled) painter.drawSide(canvas, side)
         val flicking = flickSlot?.takeIf { flickArmed }

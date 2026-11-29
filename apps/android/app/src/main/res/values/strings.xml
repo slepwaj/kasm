@@ -107,6 +107,14 @@
     <string name="text_size_large">大</string>
     <string name="text_size_larger">特大</string>
     <string name="text_size_note">候选和译词一起变；键上的字在键盘设置「键面字号」里调</string>
+    <string name="section_custom_background">自定义背景</string>
+    <string name="custom_keyboard_background">键盘背景图</string>
+    <string name="custom_key_background">键位皮肤图</string>
+    <string name="custom_background_set">已设置</string>
+    <string name="custom_background_unset">未设置</string>
+    <string name="custom_background_clear">清除自定义背景</string>
+    <string name="custom_background_note">从本机选一张图片；键盘背景铺满整块键盘，键位皮肤在每个按键内裁切显示。原图超过 20 MB 或读不出来时不会保存。</string>
+    <string name="custom_background_failed">图片读取失败</string>
 
     <string name="section_layout">中文键盘</string>
     <string name="layout_qwerty">全键盘（26 键）</string>

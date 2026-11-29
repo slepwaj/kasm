@@ -1,7 +1,10 @@
 package app.kasm.inputmethod.keyboard.paint
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import app.kasm.inputmethod.keyboard.ShiftState
@@ -21,7 +24,12 @@ class KeyPainter(
     private val density = metrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val image = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val keyClip = Path()
     private val bubble = RectF()
+
+    /** 用户上传的键位皮肤；每个键按同一张图做 center-crop，按下/品牌/功能键再叠色。 */
+    var keyBackground: Bitmap? = null
 
     /** 符号键盘用 TIPA；普通键盘为 null，走系统字体。 */
     var typeface: Typeface? = null
@@ -53,6 +61,7 @@ class KeyPainter(
                 key.functional -> palette.functionalKey
                 else -> palette.surface
             },
+            key = true,
         )
         if (brand && down) {
             fill.color = PRESSED_BRAND_SHADE
@@ -156,7 +165,7 @@ class KeyPainter(
     }
 
     /** 带一像素底影的圆角面；玻璃材质不要投影，圆角也更大。 */
-    private fun drawPlate(canvas: Canvas, bounds: RectF, color: Int) {
+    private fun drawPlate(canvas: Canvas, bounds: RectF, color: Int, key: Boolean = false) {
         val radius = if (palette.glass) 10f * density else metrics.radius
         if (!palette.glass) {
             fill.color = palette.keyShadow
@@ -166,9 +175,38 @@ class KeyPainter(
                 radius, radius, fill,
             )
         }
-        fill.color = color
+        val skin = keyBackground
+        if (key && skin != null) {
+            canvas.save()
+            keyClip.reset()
+            keyClip.addRoundRect(bounds, radius, radius, Path.Direction.CW)
+            canvas.clipPath(keyClip)
+            val scale = maxOf(bounds.width() / skin.width, bounds.height() / skin.height)
+            val sourceWidth = (bounds.width() / scale).coerceAtMost(skin.width.toFloat())
+            val sourceHeight = (bounds.height() / scale).coerceAtMost(skin.height.toFloat())
+            val source = Rect(
+                ((skin.width - sourceWidth) / 2f).toInt(),
+                ((skin.height - sourceHeight) / 2f).toInt(),
+                ((skin.width + sourceWidth) / 2f).toInt(),
+                ((skin.height + sourceHeight) / 2f).toInt(),
+            )
+            canvas.drawBitmap(skin, source, bounds, image)
+            canvas.restore()
+            // 普通键轻叠主题色，按下/品牌/功能键重叠，状态仍看得出来。
+            fill.color = color.withAlpha(
+                when (color) {
+                    palette.surface -> 0x33
+                    palette.functionalKey -> 0x66
+                    else -> 0xAA
+                },
+            )
+        } else {
+            fill.color = color
+        }
         canvas.drawRoundRect(bounds, radius, radius, fill)
     }
+
+    private fun Int.withAlpha(alpha: Int) = (this and 0x00FFFFFF) or (alpha shl 24)
 
     private fun text(canvas: Canvas, value: String, sp: Float, color: Int, cx: Float, cy: Float) {
         ink.textSize = sp * density * scaleOf(sp)

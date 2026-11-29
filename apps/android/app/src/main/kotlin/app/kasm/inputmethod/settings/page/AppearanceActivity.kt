@@ -1,5 +1,7 @@
 package app.kasm.inputmethod.settings.page
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -7,12 +9,14 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import app.kasm.inputmethod.R
 import app.kasm.inputmethod.core.store.ThemeChoice
 import app.kasm.inputmethod.core.store.Themes
 import app.kasm.inputmethod.settings.Settings
 import app.kasm.inputmethod.settings.widget.ThemePreview
 import app.kasm.inputmethod.theme.Appearance
+import app.kasm.inputmethod.theme.CustomBackground
 import app.kasm.inputmethod.theme.Palette
 import app.kasm.inputmethod.theme.TextSize
 
@@ -22,6 +26,8 @@ import app.kasm.inputmethod.theme.TextSize
  */
 class AppearanceActivity : PageActivity() {
     override val title = R.string.page_appearance
+
+    private var picking: String? = null
 
     override fun content(): List<View> {
         val settings = Settings.load(this)
@@ -50,8 +56,60 @@ class AppearanceActivity : PageActivity() {
                 }.toTypedArray(),
                 ui.note(R.string.text_size_note),
             ),
+            ui.sectionTitle(R.string.section_custom_background),
+            customBackgroundCard(),
         )
     }
+
+    private fun customBackgroundCard(): View {
+        val keyboard = CustomBackground.isSet(this, Settings.KEY_KEYBOARD_BACKGROUND)
+        val keys = CustomBackground.isSet(this, Settings.KEY_KEY_BACKGROUND)
+        val rows = mutableListOf<View>(
+            backgroundRow(R.string.custom_keyboard_background, Settings.KEY_KEYBOARD_BACKGROUND, keyboard),
+            backgroundRow(R.string.custom_key_background, Settings.KEY_KEY_BACKGROUND, keys),
+        )
+        if (keyboard || keys) {
+            rows += ui.action(R.string.custom_background_clear, null) {
+                CustomBackground.clear(this, Settings.KEY_KEYBOARD_BACKGROUND)
+                CustomBackground.clear(this, Settings.KEY_KEY_BACKGROUND)
+                rebuild()
+            }
+        }
+        rows += ui.note(R.string.custom_background_note)
+        return ui.card(*rows.toTypedArray())
+    }
+
+    private fun backgroundRow(title: Int, key: String, set: Boolean): View =
+        ui.action(
+            title,
+            getString(if (set) R.string.custom_background_set else R.string.custom_background_unset),
+        ) {
+            pickImage(key)
+        }
+
+    private fun pickImage(key: String) {
+        picking = key
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        startActivityForResult(intent, REQUEST_IMAGE)
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_IMAGE) return
+        val key = picking ?: return
+        picking = null
+        if (resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        if (CustomBackground.save(this, key, uri) == null) {
+            Toast.makeText(this, R.string.custom_background_failed, Toast.LENGTH_SHORT).show()
+        }
+        rebuild()
+    }
+
 
     /** 当前主题、外观与字号下的候选条和键盘，候选条按实际大小画。 */
     private fun preview(settings: Settings, dark: Boolean): View {
@@ -111,5 +169,9 @@ class AppearanceActivity : PageActivity() {
             clipToOutline = true
             addView(preview, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
+    }
+
+    private companion object {
+        const val REQUEST_IMAGE = 701
     }
 }

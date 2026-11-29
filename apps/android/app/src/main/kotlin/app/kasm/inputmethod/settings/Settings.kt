@@ -137,6 +137,8 @@ data class Settings(
         const val KEY_APPEARANCE = "appearance"
         const val KEY_TEXT_SIZE = "text_size"
         const val KEY_TOOLBAR = "toolbar"
+        const val KEY_KEYBOARD_BACKGROUND = "keyboard_background"
+        const val KEY_KEY_BACKGROUND = "key_background"
 
         /** 没选过时的主题，同 PC 的缺省主题。 */
         const val DEFAULT_THEME = "mos-glass"

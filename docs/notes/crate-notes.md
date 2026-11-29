@@ -847,3 +847,7 @@ Xina 切拼（`core/src/xina_qiepin/`）：`常用字表_Xina切拼.xlsx` 的 27
 ### 雾凇词频导入（2026-11）
 
 	ools/import-rime-ice.py 从 ime-ice-main/cn_dicts/{base,ext,8105}.dict.yaml 并入新词与词频：主词库新词用 	ones.tsv 补声调；同词已有不同调型的读法时只更新词频，避免 商量 多出 liang5。各罗马字方案只校正已有词的词频，不猜新读音；en_dicts 只补缺失英文词。脚本不复制原 YAML，来源与许可见 ssets/lexicon/KASM.md 与 ime-ice-LICENSE.txt。
+
+### Android 自定义键盘/键位背景（2026-11）
+
+设置页「外观 → 自定义背景」用 ACTION_OPEN_DOCUMENT 选图，	heme/CustomBackground 把图片复制到应用私有目录（不走存储权限、不依赖原 URI）；键盘背景由 KeyboardView 全幅 center-crop 绘制，键位皮肤由 KeyPainter 按每个键裁切并叠主题色。偏好键是 keyboard_background / key_background，清空即删除文件。
