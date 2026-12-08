@@ -76,16 +76,19 @@ class HandwritingPanel(
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(3), dp(3), dp(3), dp(3))
-        addView(actionKey(context.getString(R.string.handwriting_back), 1.2f) { actions.closePanel() })
-        addView(actionKey("，", 0.9f) { commit("，") })
-        addView(actionKey(context.getString(R.string.handwriting_space), 2.4f) { commit(" ") })
-        addView(actionKey("。", 0.9f) { commit("。") })
-        addView(actionKey(context.getString(R.string.handwriting_rewrite), 1.5f) {
+        fun addKey(text: String, weight: Float, click: () -> Unit) {
+            addView(actionKey(text, click), LayoutParams(0, LayoutParams.MATCH_PARENT, weight))
+        }
+        addKey(context.getString(R.string.handwriting_back), 1.2f) { actions.closePanel() }
+        addKey("，", 0.9f) { commit("，") }
+        addKey(context.getString(R.string.handwriting_space), 2.4f) { commit(" ") }
+        addKey("。", 0.9f) { commit("。") }
+        addKey(context.getString(R.string.handwriting_rewrite), 1.5f) {
             canvasView.clear()
             clearCandidates()
             showHint(context.getString(R.string.handwriting_hint))
-        })
-        addView(actionKey("\u232B", 1.2f) {
+        }
+        addKey("\u232B", 1.2f) {
             if (canvasView.hasInk()) {
                 canvasView.undo()
                 clearCandidates()
@@ -96,17 +99,15 @@ class HandwritingPanel(
             } else {
                 actions.deleteBackward()
             }
-        })
-        addView(actionKey("\u23CE", 1.4f) { actions.enter() })
+        }
+        addKey("\u23CE", 1.4f) { actions.enter() }
     }
 
-    private fun actionKey(text: String, weight: Float, click: () -> Unit): TextView =
+    private fun actionKey(text: String, click: () -> Unit): TextView =
         label(context, text, 14f, palette.text).apply {
             gravity = Gravity.CENTER
             setBackgroundColor(palette.functionalKey)
             setOnClickListener { Haptics.tap(context); click() }
-        }.also {
-            addView(it, LayoutParams(0, LayoutParams.MATCH_PARENT, weight))
         }
 
     private fun commit(text: String) {
