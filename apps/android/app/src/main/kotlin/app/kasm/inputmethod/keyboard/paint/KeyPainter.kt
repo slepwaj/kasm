@@ -13,6 +13,7 @@ import app.kasm.inputmethod.keyboard.layout.Key
 import app.kasm.inputmethod.keyboard.layout.KeySlot
 import app.kasm.inputmethod.keyboard.layout.KeyboardMetrics
 import app.kasm.inputmethod.theme.KeyShape
+import app.kasm.inputmethod.theme.KeyStyle
 import app.kasm.inputmethod.theme.Palette
 
 /** 画键与按键气泡。 */
@@ -23,6 +24,8 @@ class KeyPainter(
     private val textScale: Float,
     /** 键帽圆角；圆形/方形/直角三档。 */
     private val keyShape: KeyShape = KeyShape.ROUND,
+    /** 键帽材质。 */
+    private val keyStyle: KeyStyle = KeyStyle.SOLID,
 ) {
     private val density = metrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -213,10 +216,57 @@ class KeyPainter(
                     else -> 0xAA
                 },
             )
-        } else {
-            fill.color = color
+            canvas.drawRoundRect(bounds, radius, radius, fill)
+            return
         }
-        canvas.drawRoundRect(bounds, radius, radius, fill)
+        drawStyledPlate(canvas, bounds, color, radius)
+    }
+
+    /** 实色 / 描边 / 霓虹 / 磨砂四种键帽材质；按下与品牌色保持原色。 */
+    private fun drawStyledPlate(canvas: Canvas, bounds: RectF, color: Int, radius: Float) {
+        val normal = color == palette.surface
+        when (keyStyle) {
+            KeyStyle.SOLID -> {
+                fill.style = Paint.Style.FILL
+                fill.color = color
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+
+            KeyStyle.OUTLINE -> {
+                fill.style = Paint.Style.FILL
+                fill.color = if (normal) palette.board else color
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+                fill.style = Paint.Style.STROKE
+                fill.strokeWidth = 1.4f * density
+                fill.color = if (normal) palette.faint else color
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+
+            KeyStyle.NEON -> {
+                fill.style = Paint.Style.FILL
+                fill.color = if (normal) palette.board else color
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+                fill.style = Paint.Style.STROKE
+                val glow = if (normal) palette.brand else color
+                fill.color = glow.withAlpha(0x33)
+                fill.strokeWidth = 4f * density
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+                fill.color = glow
+                fill.strokeWidth = 1.2f * density
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+
+            KeyStyle.FROST -> {
+                fill.style = Paint.Style.FILL
+                fill.color = color.withAlpha(if (normal) 0xD8 else 0xF0)
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+                fill.style = Paint.Style.STROKE
+                fill.strokeWidth = 1f * density
+                fill.color = 0x66FFFFFF
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+        }
+        fill.style = Paint.Style.FILL
     }
 
     private fun Int.withAlpha(alpha: Int) = (this and 0x00FFFFFF) or (alpha shl 24)

@@ -107,6 +107,12 @@
     <string name="key_shape_square">方形</string>
     <string name="key_shape_sharp">直角</string>
     <string name="key_shape_note">圆角沿用主题；方形和直角更接近 CyIME 的键帽风格，只改键帽轮廓，不改布局。</string>
+    <string name="section_key_style">键帽样式</string>
+    <string name="key_style_solid">实色</string>
+    <string name="key_style_outline">描边</string>
+    <string name="key_style_neon">霓虹</string>
+    <string name="key_style_frost">磨砂</string>
+    <string name="key_style_note">描边和霓虹会透出键盘底色；磨砂保留半透明键面。按下与品牌键仍按主题叠色。</string>
     <string name="text_size_small">小</string>
     <string name="text_size_standard">标准</string>
     <string name="text_size_large">大</string>
