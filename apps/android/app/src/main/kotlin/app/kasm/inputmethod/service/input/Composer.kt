@@ -51,6 +51,9 @@ class Composer(private val engine: Engine, private val host: Host) {
 
         /** 一句话提示（删候选的结果）。 */
         fun showNotice(text: String)
+
+        /** 有一段文字上屏；用于本地联想，不参与输入逻辑。 */
+        fun onCommitted(text: String)
     }
 
     /** 上一帧的 preedit，非空即在组句。 */
@@ -600,6 +603,7 @@ class Composer(private val engine: Engine, private val host: Host) {
 
     private fun commit(text: String) {
         host.connection?.commitText(text, 1)
+        host.onCommitted(text)
     }
 
     private companion object {

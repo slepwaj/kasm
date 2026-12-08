@@ -15,6 +15,7 @@ import android.view.inputmethod.InputContentInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import app.kasm.inputmethod.R
+import app.kasm.inputmethod.association.AssociationEngine
 import app.kasm.inputmethod.candidates.CandidateBarView
 import app.kasm.inputmethod.clipboard.ClipboardImageProvider
 import app.kasm.inputmethod.clipboard.sync.ClipboardSync
@@ -63,6 +64,7 @@ class KasmInputMethodService :
     private lateinit var engine: Engine
     private lateinit var composer: Composer
     private var panel: InputPanel? = null
+    private var associationPrefix = ""
 
     /** 当前输入框的回车键文字，见 [enterLabel]。 */
     private var enterLabel: String? = null
@@ -143,6 +145,7 @@ class KasmInputMethodService :
 
     override fun onCreate() {
         super.onCreate()
+        AssociationEngine.warmUp(this)
         engine = Engine(this) {
             composer.onEngineReady()
             syncCloud()
@@ -277,6 +280,7 @@ class KasmInputMethodService :
     override fun showComposition(preedit: String, candidates: List<Candidate>) {
         shownPreedit = preedit
         shownCandidates = candidates
+        if (preedit.isNotEmpty()) associationPrefix = ""
         panel?.keyboard?.composing = preedit.isNotEmpty()
         panel?.bar?.show(preedit, candidates)
         if (panel?.openPanel == PanelKind.CANDIDATES) {
@@ -355,7 +359,10 @@ class KasmInputMethodService :
         )
     }
 
-    override fun onKey(key: Key) = composer.onKey(key)
+    override fun onKey(key: Key) {
+        panel?.bar?.clearAssociations()
+        composer.onKey(key)
+    }
 
     override fun onKeyChoice(text: String) = composer.onKeyChoice(text)
 
@@ -383,6 +390,24 @@ class KasmInputMethodService :
     override fun onForget(index: Int) = composer.forget(index)
 
     override fun showNotice(text: String) = toast(text)
+
+    override fun onCommitted(text: String) {
+        if (text.isNotEmpty() && text.all { it in '\u3400'..'\u9fff' }) {
+            associationPrefix = (associationPrefix + text).takeLast(4)
+            AssociationEngine.warmUp(this)
+            panel?.bar?.post {
+                panel?.bar?.showAssociations(AssociationEngine.predict(associationPrefix))
+            }
+        } else if (text.isNotEmpty()) {
+            associationPrefix = ""
+            panel?.bar?.clearAssociations()
+        }
+    }
+
+    override fun onAssociation(index: Int) {
+        val word = associationPrefix.let { AssociationEngine.predict(it, 4).getOrNull(index) } ?: return
+        composer.commitPanelText(word)
+    }
 
     override fun openSymbolPanel() = openPanel(PanelKind.SYMBOLS)
 
@@ -412,7 +437,11 @@ class KasmInputMethodService :
 
     override fun commitText(text: String) = composer.commitPanelText(text)
 
-    override fun deleteBackward() = composer.onKey(Key.Backspace)
+    override fun deleteBackward() {
+        associationPrefix = ""
+        panel?.bar?.clearAssociations()
+        composer.onKey(Key.Backspace)
+    }
 
     override fun startResize() {
         closePanel()

@@ -1,4 +1,4 @@
-﻿package app.kasm.inputmethod.candidates
+package app.kasm.inputmethod.candidates
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -33,6 +33,9 @@ class CandidateBarView(
 ) : View(context) {
     interface Listener {
         fun onSelect(index: Int)
+
+        /** 提交后本地联想的下一词。 */
+        fun onAssociation(index: Int)
 
         /** 长按气泡里选了译词：上屏第 [index] 个候选的第 [sense] 条译文。 */
         fun onSelectTranslation(index: Int, sense: Int)
@@ -72,6 +75,12 @@ class CandidateBarView(
             invalidate()
         }
 
+    /** 提交后本地下一词联想；和候选条共用位置，输入一开始就让位。 */
+    private var associations: List<String> = emptyList()
+    private val associationBounds = mutableListOf<android.graphics.RectF>()
+    private val associationFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val associationInk = Paint(Paint.ANTI_ALIAS_FLAG)
+
     private val popup = ChoicePopup(this, palette)
 
     private val divider = Paint().apply {
@@ -94,7 +103,7 @@ class CandidateBarView(
         invalidate()
     }
 
-    private val toolbarShown: Boolean get() = !resizing && strip.isEmpty && notice == null
+    private val toolbarShown: Boolean get() = !resizing && strip.isEmpty && notice == null && associations.isEmpty()
 
     /** 候选能用的宽度：有 ⌄ 时让出那一格。 */
     private val stripWidth: Int get() = if (expandable) width - expandSlot.toInt() else width
@@ -151,11 +160,28 @@ class CandidateBarView(
     /** 拼音行右侧的提示（删候选的结果）由渲染器从 Rust 那边的帧里取，这里只要拼音和候选。 */
     fun show(preedit: String, candidates: List<Candidate>) {
         closePopup()
-        if (preedit.isNotEmpty() || candidates.isNotEmpty()) clearNotice.run()
+        if (preedit.isNotEmpty() || candidates.isNotEmpty()) {
+            clearNotice.run()
+            associations = emptyList()
+        }
         strip.show(preedit, candidates)
         scroller.forceFinished(true)
         scrollTo(0, 0)
         repaint()
+    }
+
+    /** 上屏后显示本地下一词；候选/拼音一来就清掉。 */
+    fun showAssociations(words: List<String>) {
+        associations = words.take(4)
+        clearNotice.run()
+        strip.show("", emptyList())
+        invalidate()
+    }
+
+    fun clearAssociations() {
+        if (associations.isEmpty()) return
+        associations = emptyList()
+        invalidate()
     }
 
     /** 在工具栏的位置放一句提示 [message]，点它执行 [action]（打开对应的设置页）。 */
@@ -190,6 +216,7 @@ class CandidateBarView(
 
     override fun onDraw(canvas: Canvas) = when {
         resizing -> resizeHandle.draw(canvas, width)
+        associations.isNotEmpty() -> drawAssociations(canvas)
         strip.isEmpty && notice != null -> toolbar.drawNotice(canvas, width, notice!!.first)
         strip.isEmpty -> toolbar.draw(canvas, width)
         else -> {
@@ -207,6 +234,29 @@ class CandidateBarView(
         else -> gestures.onTouchEvent(event)
     }
 
+    /** 提交后联想：浅色胶囊里放 2–4 个下一词，点一个直接上屏。 */
+    private fun drawAssociations(canvas: Canvas) {
+        associationBounds.clear()
+        associationInk.color = palette.text
+        associationInk.textSize = 15f * density
+        associationInk.typeface = android.graphics.Typeface.DEFAULT
+        var left = 14f * density
+        val top = 10f * density
+        val bottom = height - 10f * density
+        for (word in associations) {
+            val width = associationInk.measureText(word) + 28f * density
+            if (left + width > this.width - 8f * density) break
+            val rect = android.graphics.RectF(left, top, left + width, bottom)
+            associationFill.color = if (associationBounds.isEmpty()) palette.brand else palette.surface
+            canvas.drawRoundRect(rect, 15f * density, 15f * density, associationFill)
+            associationInk.color = if (associationBounds.isEmpty()) palette.onBrand else palette.text
+            val baseline = rect.centerY() - (associationInk.descent() + associationInk.ascent()) / 2f
+            canvas.drawText(word, rect.centerX(), baseline, associationInk)
+            associationBounds += rect
+            left += width + 8f * density
+        }
+    }
+
     /** 钉在右端的 ⌄：与候选行同一高度居中，左边一道短竖线隔开。 */
     private fun drawExpand(canvas: Canvas) {
         val left = scrollX + stripWidth.toFloat()
@@ -218,6 +268,12 @@ class CandidateBarView(
     }
 
     private fun tap(x: Float) {
+        if (associations.isNotEmpty()) {
+            associationBounds.indexOfFirst { x >= it.left && x <= it.right }
+                .takeIf { it >= 0 }
+                ?.let(listener::onAssociation)
+            return
+        }
         if (expandable && x >= stripWidth) {
             listener.onExpand()
             return
