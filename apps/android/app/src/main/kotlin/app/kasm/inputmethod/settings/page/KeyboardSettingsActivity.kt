@@ -231,6 +231,10 @@ class KeyboardSettingsActivity : PageActivity() {
         rows += ui.toggle(R.string.english_candidates_title, R.string.english_candidates_note, settings.englishCandidates) {
             prefs.edit().putBoolean(Settings.KEY_ENGLISH_CANDIDATES, it).apply()
         }
+        rows += ui.divider()
+        rows += ui.toggle(R.string.association_title, R.string.association_note, settings.association) {
+            prefs.edit().putBoolean(Settings.KEY_ASSOCIATION, it).apply()
+        }
         val variants = SettingChoices.traditionalVariants
         rows += ui.divider()
         rows += ui.picker(

@@ -248,6 +248,8 @@
     <string name="chinese_first_title">中文排在英文词前面</string>
     <string name="english_candidates_title">英文键盘给候选</string>
     <string name="english_candidates_note">要词点候选；空格、数字、标点前照敲的字母上屏。关掉英文键盘直接上屏字母</string>
+    <string name="association_title">本地联想</string>
+    <string name="association_note">上屏后按 LCCC 表给 2–4 个下一词；离线，不发送文本</string>
     <string name="learning_title">学习输入习惯</string>
     <string name="learning_note">常选的词和自己打的新词排在前面；私密输入框里不学</string>
     <string name="traditional_variant_title">繁体字形</string>

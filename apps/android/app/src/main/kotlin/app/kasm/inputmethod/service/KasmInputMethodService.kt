@@ -392,6 +392,11 @@ class KasmInputMethodService :
     override fun showNotice(text: String) = toast(text)
 
     override fun onCommitted(text: String) {
+        if (panel?.settings?.association == false) {
+            associationPrefix = ""
+            panel?.bar?.clearAssociations()
+            return
+        }
         if (text.isNotEmpty() && text.all { it in '\u3400'..'\u9fff' }) {
             associationPrefix = (associationPrefix + text).takeLast(4)
             AssociationEngine.warmUp(this)
