@@ -12,6 +12,7 @@ import app.kasm.inputmethod.keyboard.SideColumn
 import app.kasm.inputmethod.keyboard.layout.Key
 import app.kasm.inputmethod.keyboard.layout.KeySlot
 import app.kasm.inputmethod.keyboard.layout.KeyboardMetrics
+import app.kasm.inputmethod.theme.KeyShape
 import app.kasm.inputmethod.theme.Palette
 
 /** 画键与按键气泡。 */
@@ -20,6 +21,8 @@ class KeyPainter(
     private val metrics: KeyboardMetrics,
     /** 键面字号档的倍数（键盘设置「键面字号」），键上的主字与气泡一起缩放。 */
     private val textScale: Float,
+    /** 键帽圆角；圆形/方形/直角三档。 */
+    private val keyShape: KeyShape = KeyShape.ROUND,
 ) {
     private val density = metrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -176,7 +179,7 @@ class KeyPainter(
 
     /** 带一像素底影的圆角面；玻璃材质不要投影，圆角也更大。 */
     private fun drawPlate(canvas: Canvas, bounds: RectF, color: Int, key: Boolean = false) {
-        val radius = if (palette.glass) 10f * density else metrics.radius
+        val radius = keyShape.radius(density, palette.glass)
         if (!palette.glass) {
             fill.color = palette.keyShadow
             canvas.drawRoundRect(

@@ -6,6 +6,7 @@
 /logs
 /data
 /rime-ice-main/
+/CyIME/
 .playwright-mcp/
 __pycache__/
 

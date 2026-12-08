@@ -6,6 +6,7 @@ import app.kasm.inputmethod.core.InputOptions
 import app.kasm.inputmethod.core.store.SettingChoices
 import app.kasm.inputmethod.keyboard.HapticStrength
 import app.kasm.inputmethod.theme.Appearance
+import app.kasm.inputmethod.theme.KeyShape
 import app.kasm.inputmethod.theme.TextSize
 
 /** 键盘设置的一份快照；键盘每次重建时读一次。 */
@@ -69,6 +70,8 @@ data class Settings(
     val cloudWifiOnly: Boolean,
     /** 键盘、候选条与面板用的主题（内置主题 id，同 PC 的 `[general] theme`）。 */
     val theme: String,
+    /** 键帽圆角皮肤。 */
+    val keyShape: KeyShape,
     val appearance: Appearance,
     /** 候选字号档。 */
     val textSize: TextSize,
@@ -134,6 +137,7 @@ data class Settings(
         const val KEY_CLOUD_PREDICT = "cloud_predict"
         const val KEY_CLOUD_WIFI_ONLY = "cloud_wifi_only"
         const val KEY_THEME = "theme"
+        const val KEY_KEY_SHAPE = "key_shape"
         const val KEY_APPEARANCE = "appearance"
         const val KEY_TEXT_SIZE = "text_size"
         const val KEY_TOOLBAR = "toolbar"
@@ -232,6 +236,7 @@ data class Settings(
                 cloudPredict = prefs.getBoolean(KEY_CLOUD_PREDICT, false),
                 cloudWifiOnly = prefs.getBoolean(KEY_CLOUD_WIFI_ONLY, true),
                 theme = prefs.getString(KEY_THEME, null) ?: DEFAULT_THEME,
+                keyShape = KeyShape.of(prefs.getString(KEY_KEY_SHAPE, null)),
                 appearance = Appearance.of(prefs.getString(KEY_APPEARANCE, null)),
                 textSize = TextSize.of(prefs.getString(KEY_TEXT_SIZE, null)),
                 toolbar = ToolbarTool.parse(prefs.getString(KEY_TOOLBAR, null)),

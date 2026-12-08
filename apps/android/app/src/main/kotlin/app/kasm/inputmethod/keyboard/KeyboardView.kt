@@ -64,7 +64,7 @@ class KeyboardView(
     }
 
     private val metrics = KeyboardMetrics(resources.displayMetrics.density, settings.heightPercent)
-    private val painter = KeyPainter(palette, metrics, settings.keyTextSize.scale)
+    private val painter = KeyPainter(palette, metrics, settings.keyTextSize.scale, settings.keyShape)
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val backgroundClip = Path()
     private var customBackground: Bitmap? = null

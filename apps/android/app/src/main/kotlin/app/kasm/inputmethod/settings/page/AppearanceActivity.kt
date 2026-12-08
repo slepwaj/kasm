@@ -17,6 +17,7 @@ import app.kasm.inputmethod.settings.Settings
 import app.kasm.inputmethod.settings.widget.ThemePreview
 import app.kasm.inputmethod.theme.Appearance
 import app.kasm.inputmethod.theme.CustomBackground
+import app.kasm.inputmethod.theme.KeyShape
 import app.kasm.inputmethod.theme.Palette
 import app.kasm.inputmethod.theme.TextSize
 
@@ -55,6 +56,16 @@ class AppearanceActivity : PageActivity() {
                     }
                 }.toTypedArray(),
                 ui.note(R.string.text_size_note),
+            ),
+            ui.sectionTitle(R.string.section_key_shape),
+            ui.card(
+                *KeyShape.entries.map { shape ->
+                    ui.choice(shape.label, shape == settings.keyShape) {
+                        prefs.edit().putString(Settings.KEY_KEY_SHAPE, shape.key).apply()
+                        rebuild()
+                    }
+                }.toTypedArray(),
+                ui.note(R.string.key_shape_note),
             ),
             ui.sectionTitle(R.string.section_custom_background),
             customBackgroundCard(),
