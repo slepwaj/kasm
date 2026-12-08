@@ -3,7 +3,6 @@ package app.kasm.inputmethod.panel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -18,13 +17,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.kasm.inputmethod.R
 import app.kasm.inputmethod.handwriting.HandwritingEngine
+import app.kasm.inputmethod.handwriting.HandwritingInk
 import app.kasm.inputmethod.handwriting.InkPoint
 import app.kasm.inputmethod.keyboard.Haptics
 import app.kasm.inputmethod.theme.Palette
 
 /**
  * 键盘内手写板：画布收笔迹，停笔后交给本机 ochwpro 识别，候选点选后走现有上屏入口。
- * 不接管拼音输入；返回键/左上角回到键盘。
+ * 笔迹参考 msime：笔数/点数有上限、revision 丢弃迟到结果、支持撤销和十字辅助线。
  */
 @SuppressLint("ViewConstructor")
 class HandwritingPanel(
@@ -33,9 +33,9 @@ class HandwritingPanel(
     private val actions: PanelActions,
 ) : LinearLayout(context) {
     private val density = resources.displayMetrics.density
-    private val headerHeight = 54f * density
+    private val headerHeight = 48f * density
     private val canvasView = InkCanvas(context)
-    private val status = label(context, "", 13f, palette.gloss)
+    private val status = label(context, "", 12f, palette.gloss)
     private val candidates = LinearLayout(context).apply {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -55,12 +55,21 @@ class HandwritingPanel(
         orientation = VERTICAL
         setBackgroundColor(palette.board)
         addView(buildHeader(), LayoutParams(LayoutParams.MATCH_PARENT, headerHeight.toInt()))
-        // 候选放在画布上方，和普通候选条同一个位置；没识别结果时让出空间给画布。
-        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(62)))
+        // 候选放在画布上方，和普通候选条同一位置；没识别结果时让出空间给画布。
+        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(60)))
         addView(canvasView, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        addView(status, LayoutParams(LayoutParams.MATCH_PARENT, dp(28)))
+        addView(status, LayoutParams(LayoutParams.MATCH_PARENT, dp(24)))
         clearCandidates()
         showStatus(context.getString(R.string.handwriting_hint))
+        canvasView.onStrokeStarted = {
+            handler.removeCallbacksAndMessages(null)
+            clearCandidates()
+            showStatus(context.getString(R.string.handwriting_writing))
+        }
+        canvasView.onStrokeFinished = {
+            handler.removeCallbacksAndMessages(null)
+            handler.postDelayed({ recognize() }, RECOGNIZE_DELAY_MS)
+        }
         HandwritingEngine.warmUp(context)
     }
 
@@ -68,33 +77,47 @@ class HandwritingPanel(
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(8), 0, dp(8), 0)
-        addView(label(context, "‹", 30f, palette.text).apply {
+        addView(label(context, "\u2039", 28f, palette.text).apply {
             gravity = Gravity.CENTER
             setOnClickListener { actions.closePanel() }
-        }, LayoutParams(dp(48), LayoutParams.MATCH_PARENT))
-        addView(label(context, context.getString(R.string.handwriting_title), 17f, palette.text, bold = true).apply {
+        }, LayoutParams(dp(42), LayoutParams.MATCH_PARENT))
+        addView(label(context, context.getString(R.string.handwriting_title), 16f, palette.text, bold = true).apply {
             gravity = Gravity.CENTER
         }, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(label(context, context.getString(R.string.handwriting_clear), 14f, palette.brand).apply {
+        addView(label(context, context.getString(R.string.handwriting_undo), 13f, palette.brand).apply {
+            gravity = Gravity.CENTER
+            setOnClickListener {
+                canvasView.undo()
+                clearCandidates()
+                showStatus(
+                    if (canvasView.hasInk()) context.getString(R.string.handwriting_writing)
+                    else context.getString(R.string.handwriting_hint),
+                )
+            }
+        }, LayoutParams(dp(56), LayoutParams.MATCH_PARENT))
+        addView(label(context, context.getString(R.string.handwriting_clear), 13f, palette.brand).apply {
             gravity = Gravity.CENTER
             setOnClickListener {
                 canvasView.clear()
                 clearCandidates()
                 showStatus(context.getString(R.string.handwriting_hint))
             }
-        }, LayoutParams(dp(64), LayoutParams.MATCH_PARENT))
+        }, LayoutParams(dp(56), LayoutParams.MATCH_PARENT))
     }
 
     private fun recognize() {
         val strokes = canvasView.strokes()
         if (strokes.isEmpty()) return
+        val revision = canvasView.revision()
         generation += 1
         val request = generation
         showStatus(context.getString(R.string.handwriting_recognizing))
         Thread({
             val result = HandwritingEngine.recognize(context, strokes)
             handler.post {
-                if (request != generation || !isAttachedToWindow) return@post
+                if (request != generation || revision != canvasView.revision() || !isAttachedToWindow) {
+                    return@post
+                }
                 showCandidates(result)
             }
         }, "kasm-handwriting").start()
@@ -106,8 +129,6 @@ class HandwritingPanel(
             showStatus(context.getString(R.string.handwriting_unavailable))
             return
         }
-        // 识别成功后清掉这一轮笔迹，下一笔从空白开始；候选仍留在上面供点选。
-        canvasView.clear()
         showStatus("")
         resultScroll.visibility = View.VISIBLE
         values.forEachIndexed { index, value ->
@@ -150,10 +171,11 @@ class HandwritingPanel(
         }
 
     private inner class InkCanvas(context: Context) : View(context) {
-        private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        private val ink = HandwritingInk()
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.text
             style = Paint.Style.STROKE
-            strokeWidth = 7f * density
+            strokeWidth = 3f * density
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -162,69 +184,100 @@ class HandwritingPanel(
             style = Paint.Style.STROKE
             strokeWidth = 1f * density
         }
+        private val card = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = palette.surface
+            style = Paint.Style.FILL
+        }
         private val grid = RectF()
         private val path = Path()
-        private val all = mutableListOf<MutableList<InkPoint>>()
+        private var lastWidth = 0
+        private var lastHeight = 0
+        var onStrokeStarted: (() -> Unit)? = null
+        var onStrokeFinished: (() -> Unit)? = null
 
-        /** 已完成的笔迹 + 当前笔；识别时取 completed()+current。 */
-        fun strokes(): List<List<InkPoint>> {
-            val completed = all.map { it.toList() }
-            val active = if (current.isNotEmpty()) listOf(current.toList()) else emptyList()
-            return completed + active
+        fun strokes(): List<List<InkPoint>> = ink.strokes()
+        fun revision(): Long = ink.revision()
+        fun hasInk(): Boolean = ink.hasInk()
+
+        fun undo() {
+            ink.undo()
+            invalidate()
         }
 
-        private var current = mutableListOf<InkPoint>()
-
         fun clear() {
-            all.clear()
-            current = mutableListOf()
+            ink.clear()
             invalidate()
+        }
+
+        override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+            super.onSizeChanged(width, height, oldWidth, oldHeight)
+            // 候选行出现/隐藏会让画布变高变矮，不能因此清掉刚写的笔迹；只更新笔迹边界。
+            lastWidth = width
+            lastHeight = height
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            grid.set(dp(8).toFloat(), dp(8).toFloat(), width - dp(8).toFloat(), height - dp(8).toFloat())
-            canvas.drawRoundRect(grid, dp(14).toFloat(), dp(14).toFloat(), guide)
-            for (stroke in all + listOf(current)) {
-                if (stroke.isEmpty()) continue
+            grid.set(dp(6).toFloat(), dp(6).toFloat(), width - dp(6).toFloat(), height - dp(6).toFloat())
+            val radius = dp(12).toFloat()
+            canvas.drawRoundRect(grid, radius, radius, card)
+            guide.color = palette.faint
+            canvas.drawRoundRect(grid, radius, radius, guide)
+            // 十字辅助线，和 msime 的手写卡一致；只做提示，不限制书写。
+            val cx = grid.centerX()
+            val cy = grid.centerY()
+            canvas.drawLine(cx, grid.top, cx, grid.bottom, guide)
+            canvas.drawLine(grid.left, cy, grid.right, cy, guide)
+            for (points in ink.strokes()) {
+                if (points.isEmpty()) continue
                 path.rewind()
-                path.moveTo(stroke[0].x, stroke[0].y)
-                for (point in stroke.drop(1)) path.lineTo(point.x, point.y)
-                if (stroke.size == 1) canvas.drawPoint(stroke[0].x, stroke[0].y, ink)
-                else canvas.drawPath(path, ink)
+                path.moveTo(points[0].x, points[0].y)
+                for (point in points.drop(1)) path.lineTo(point.x, point.y)
+                if (points.size == 1) canvas.drawPoint(points[0].x, points[0].y, stroke)
+                else canvas.drawPath(path, stroke)
             }
         }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (lastWidth <= 0 || lastHeight <= 0) return false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    if (!ink.begin(event.x, event.y, lastWidth, lastHeight)) return false
                     parent?.requestDisallowInterceptTouchEvent(true)
-                    current = mutableListOf(InkPoint(event.x, event.y))
+                    onStrokeStarted?.invoke()
                     invalidate()
                 }
                 MotionEvent.ACTION_MOVE -> {
                     for (i in 0 until event.historySize) {
-                        current.add(InkPoint(event.getHistoricalX(i), event.getHistoricalY(i)))
+                        ink.append(
+                            event.getHistoricalX(i),
+                            event.getHistoricalY(i),
+                            lastWidth,
+                            lastHeight,
+                        )
                     }
-                    current.add(InkPoint(event.x, event.y))
+                    ink.append(event.x, event.y, lastWidth, lastHeight)
                     invalidate()
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (current.isNotEmpty()) {
-                        current.add(InkPoint(event.x, event.y))
-                        all.add(current)
-                        current = mutableListOf()
-                        invalidate()
-                        if (event.actionMasked == MotionEvent.ACTION_UP) {
-                            handler.removeCallbacksAndMessages(null)
-                            handler.postDelayed({ recognize() }, 550L)
-                        }
-                    }
+                MotionEvent.ACTION_UP -> {
+                    ink.append(event.x, event.y, lastWidth, lastHeight)
+                    ink.finish()
                     parent?.requestDisallowInterceptTouchEvent(false)
+                    invalidate()
+                    onStrokeFinished?.invoke()
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    ink.cancel()
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    invalidate()
                 }
             }
             return true
         }
+    }
+
+    private companion object {
+        const val RECOGNIZE_DELAY_MS = 550L
     }
 }

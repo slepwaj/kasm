@@ -129,6 +129,8 @@
     <string name="handwriting_title">手写</string>
     <string name="handwriting_hint">在下面写一个字，停笔后识别</string>
     <string name="handwriting_clear">清空</string>
+    <string name="handwriting_undo">撤销</string>
+    <string name="handwriting_writing">手写中…</string>
     <string name="handwriting_recognizing">识别中…</string>
     <string name="handwriting_unavailable">手写模型没有加载成功</string>
 
