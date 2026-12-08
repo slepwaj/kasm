@@ -132,11 +132,14 @@ class InputPanel(
     }
 
     private fun cover(kind: PanelKind, panel: View) {
+        // 手写需要尽量大的画布：面板临时占满 IME 可用高度，关掉后回到键盘高度。
+        stack.expand = kind == PanelKind.HANDWRITING
         stack.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         main.visibility = View.INVISIBLE
         panelView = panel
         openPanel = kind
         overlay?.bringToFront()
+        stack.requestLayout()
     }
 
     /** 一直盖在最上面的一层（同步的边缘光）。放进 [stack] 而不是在外面再包一层：输入法的视图外面多包一层，键盘就贴到屏幕顶上去了。 */
@@ -170,18 +173,25 @@ class InputPanel(
         panelView?.let(stack::removeView)
         panelView = null
         openPanel = null
+        stack.expand = false
         main.visibility = View.VISIBLE
+        stack.requestLayout()
     }
 
     /** 先量键盘那一块，面板一律量成同样高；MATCH_PARENT 在输入法窗口里会撑满整屏。 */
     private class Stack(context: Context, private val main: View) : FrameLayout(context) {
+        var expand = false
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             measureChild(main, widthMeasureSpec, heightMeasureSpec)
-            val height = MeasureSpec.makeMeasureSpec(main.measuredHeight, MeasureSpec.EXACTLY)
+            val mainHeight = main.measuredHeight
+            val available = MeasureSpec.getSize(heightMeasureSpec)
+            val target = if (expand) maxOf(mainHeight, available) else mainHeight
+            val height = MeasureSpec.makeMeasureSpec(target, MeasureSpec.EXACTLY)
             for (i in 0 until childCount) {
                 getChildAt(i).takeIf { it !== main }?.measure(widthMeasureSpec, height)
             }
-            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), main.measuredHeight)
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), target)
         }
     }
 

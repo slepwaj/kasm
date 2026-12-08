@@ -43,7 +43,10 @@ class HandwritingPanel(
     }
     private val resultScroll = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
+        setBackgroundColor(palette.surface)
+        setPadding(dp(8), 0, dp(8), 0)
         addView(candidates, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        visibility = View.GONE
     }
     private var generation = 0
     private val handler = Handler(Looper.getMainLooper())
@@ -52,9 +55,11 @@ class HandwritingPanel(
         orientation = VERTICAL
         setBackgroundColor(palette.board)
         addView(buildHeader(), LayoutParams(LayoutParams.MATCH_PARENT, headerHeight.toInt()))
+        // 候选放在画布上方，和普通候选条同一个位置；没识别结果时让出空间给画布。
+        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(62)))
         addView(canvasView, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         addView(status, LayoutParams(LayoutParams.MATCH_PARENT, dp(28)))
-        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(78)))
+        clearCandidates()
         showStatus(context.getString(R.string.handwriting_hint))
         HandwritingEngine.warmUp(context)
     }
@@ -101,9 +106,10 @@ class HandwritingPanel(
             showStatus(context.getString(R.string.handwriting_unavailable))
             return
         }
-        // 识别成功后清掉这一轮笔迹，下一笔从空白开始；候选仍留在下面供点选。
+        // 识别成功后清掉这一轮笔迹，下一笔从空白开始；候选仍留在上面供点选。
         canvasView.clear()
         showStatus("")
+        resultScroll.visibility = View.VISIBLE
         values.forEachIndexed { index, value ->
             val button = label(context, value, 24f, palette.text).apply {
                 gravity = Gravity.CENTER
@@ -124,6 +130,7 @@ class HandwritingPanel(
 
     private fun clearCandidates() {
         candidates.removeAllViews()
+        resultScroll.visibility = View.GONE
     }
 
     private fun showStatus(text: String) {

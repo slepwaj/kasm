@@ -25,8 +25,15 @@ class KeyboardPickerPanel(
 ) : PanelView(context, palette, actions, headerHeight) {
     private enum class Mode { CHINESE, ENGLISH, JAPANESE }
 
-    /** 一种输入方式；英文、日语不改中文布局，[layout] 为 null。 */
-    private class Choice(val mode: Mode, val layout: Settings.Layout?, val glyph: String, val keys: String, val label: String)
+    /** 一种输入方式；英文、日语、手写不改中文布局，[layout] 是 null。 */
+    private class Choice(
+        val mode: Mode,
+        val layout: Settings.Layout?,
+        val glyph: String,
+        val keys: String,
+        val label: String,
+        val handwriting: Boolean = false,
+    )
 
     private val choices = listOf(
         Choice(Mode.CHINESE, Settings.Layout.NINE_KEY, "拼", "9", "拼音 9 键"),
@@ -38,6 +45,7 @@ class KeyboardPickerPanel(
         Choice(Mode.CHINESE, Settings.Layout.IPA, "音", "IPA", "IPA 音标"),
         Choice(Mode.CHINESE, Settings.Layout.UNT, "u", "38", "unt 方案"),
         Choice(Mode.CHINESE, Settings.Layout.GCR, "ç", "49", "中文通用羅馬字"),
+        Choice(Mode.CHINESE, null, "手", "", "手写", handwriting = true),
         Choice(Mode.ENGLISH, null, "EN", "26", "英文 26 键"),
         Choice(Mode.JAPANESE, null, "あ", "26", "日语 罗马音"),
     )
@@ -56,7 +64,7 @@ class KeyboardPickerPanel(
     private val card = RectF()
     private val box = RectF()
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val columns = 5
+    private val columns = 4
 
     override fun onDraw(canvas: Canvas) {
         drawHeader(canvas, tabs, Icon.SETTINGS)
@@ -75,7 +83,8 @@ class KeyboardPickerPanel(
 
     private fun cellWidth() = card.width() / columns
 
-    private fun cellHeight() = minOf(ink.dp(90f), card.height() / 2)
+    /** 把所有输入方式分成几行，全部塞进卡片；原来固定的两行会裁掉第三行。 */
+    private fun cellHeight() = card.height() / ((choices.size + columns - 1) / columns).coerceAtLeast(1)
 
     private fun drawGlyph(canvas: Canvas, choice: Choice, cx: Float, cy: Float, color: Int) {
         box.set(cx - ink.dp(22f), cy - ink.dp(17f), cx + ink.dp(22f), cy + ink.dp(17f))
@@ -101,6 +110,10 @@ class KeyboardPickerPanel(
         val row = ((y - card.top - ink.dp(8f)) / cellHeight()).toInt()
         val column = ((x - card.left) / cellWidth()).toInt()
         choices.getOrNull(row * columns + column)?.let { choice ->
+            if (choice.handwriting) {
+                actions.openPanel(PanelKind.HANDWRITING)
+                return
+            }
             when (choice.mode) {
                 Mode.CHINESE -> choice.layout?.let(actions::chooseLayout)
                 Mode.ENGLISH -> actions.chooseEnglish()
