@@ -3,6 +3,7 @@ package app.kasm.inputmethod.panel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -54,7 +55,7 @@ class HandwritingPanel(
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(palette.board)
+        setBackgroundColor(Color.TRANSPARENT)
         addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, dp(56)))
         addView(canvasView, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         addView(buildActionRow(), LayoutParams(LayoutParams.MATCH_PARENT, dp(48)))
@@ -205,7 +206,7 @@ class HandwritingPanel(
             strokeWidth = 1f * density
         }
         private val card = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.surface
+            color = Color.TRANSPARENT
             style = Paint.Style.FILL
         }
         private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -249,10 +250,8 @@ class HandwritingPanel(
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            grid.set(dp(3).toFloat(), dp(3).toFloat(), width - dp(3).toFloat(), height - dp(3).toFloat())
-            val radius = dp(10).toFloat()
-            canvas.drawRoundRect(grid, radius, radius, card)
-            canvas.drawRoundRect(grid, radius, radius, guide)
+            // 透明手写层：不画卡片、不画辅助线、不画中心提示，只留笔迹。
+            grid.set(0f, 0f, width.toFloat(), height.toFloat())
             for (points in ink.strokes()) {
                 if (points.isEmpty()) continue
                 path.rewind()
@@ -260,9 +259,6 @@ class HandwritingPanel(
                 for (point in points.drop(1)) path.lineTo(point.x, point.y)
                 if (points.size == 1) canvas.drawPoint(points[0].x, points[0].y, stroke)
                 else canvas.drawPath(path, stroke)
-            }
-            if (hint.isNotEmpty() && !ink.hasInk()) {
-                canvas.drawText(hint, grid.centerX(), grid.centerY() - (hintPaint.ascent() + hintPaint.descent()) / 2, hintPaint)
             }
         }
 
