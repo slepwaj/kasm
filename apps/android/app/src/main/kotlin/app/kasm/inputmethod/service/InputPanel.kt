@@ -132,8 +132,8 @@ class InputPanel(
     }
 
     private fun cover(kind: PanelKind, panel: View) {
-        // 手写按 msime 的键盘内手写区处理，和键盘同高，不再临时撑满屏幕。
-        stack.expand = false
+        // 手写框盖在整个输入页面之上；落笔、识别、上屏后再回到键盘。
+        stack.expand = kind == PanelKind.HANDWRITING
         stack.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         main.visibility = View.INVISIBLE
         panelView = panel
