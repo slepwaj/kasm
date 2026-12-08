@@ -241,6 +241,10 @@ class KeyboardSettingsActivity : PageActivity() {
         rows += ui.toggle(R.string.association_title, R.string.association_note, settings.association) {
             prefs.edit().putBoolean(Settings.KEY_ASSOCIATION, it).apply()
         }
+        rows += ui.divider()
+        rows += ui.toggle(R.string.handwriting_auto_commit_title, R.string.handwriting_auto_commit_note, settings.handwritingAutoCommit) {
+            prefs.edit().putBoolean(Settings.KEY_HANDWRITING_AUTO_COMMIT, it).apply()
+        }
         val variants = SettingChoices.traditionalVariants
         rows += ui.divider()
         rows += ui.picker(

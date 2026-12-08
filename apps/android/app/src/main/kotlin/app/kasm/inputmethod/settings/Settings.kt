@@ -67,6 +67,8 @@ data class Settings(
     val englishCandidates: Boolean,
     /** 上屏后显示本地 LCCC 下一词联想（缺省开）。 */
     val association: Boolean,
+    /** 手写识别后直接上屏首选；关掉则在候选行走点选。 */
+    val handwritingAutoCommit: Boolean,
     /** 补充译词：随包释义表查不到译词的词上屏后问云端补写（缺省关，要先配好云端）。 */
     val glossFill: Boolean,
     /** 云联想与整句补全（缺省关，要先配好云端）。 */
@@ -135,6 +137,7 @@ data class Settings(
         const val KEY_CHINESE_FIRST = "chinese_first"
         const val KEY_ENGLISH_CANDIDATES = "english_candidates"
         const val KEY_ASSOCIATION = "association"
+        const val KEY_HANDWRITING_AUTO_COMMIT = "handwriting_auto_commit"
         const val KEY_LEARNING_LANGUAGE = "learning_language"
         const val KEY_TRADITIONAL_VARIANT = "traditional_variant"
         const val KEY_LEARNING = "learning"
@@ -245,6 +248,7 @@ data class Settings(
                 ),
                 englishCandidates = prefs.getBoolean(KEY_ENGLISH_CANDIDATES, true),
                 association = prefs.getBoolean(KEY_ASSOCIATION, true),
+                handwritingAutoCommit = prefs.getBoolean(KEY_HANDWRITING_AUTO_COMMIT, true),
                 glossFill = prefs.getBoolean(KEY_GLOSS_FILL, false),
                 cloudPredict = prefs.getBoolean(KEY_CLOUD_PREDICT, false),
                 cloudWifiOnly = prefs.getBoolean(KEY_CLOUD_WIFI_ONLY, true),

@@ -133,6 +133,10 @@
     <string name="handwriting_writing">手写中…</string>
     <string name="handwriting_recognizing">识别中…</string>
     <string name="handwriting_unavailable">手写模型没有加载成功</string>
+    <string name="handwriting_back">键盘</string>
+    <string name="handwriting_space">空格</string>
+    <string name="handwriting_rewrite">重写</string>
+    <string name="handwriting_committed">已上屏：%1$s</string>
 
     <string name="section_layout">中文键盘</string>
     <string name="layout_qwerty">全键盘（26 键）</string>
@@ -260,6 +264,8 @@
     <string name="english_candidates_note">要词点候选；空格、数字、标点前照敲的字母上屏。关掉英文键盘直接上屏字母</string>
     <string name="association_title">本地联想</string>
     <string name="association_note">上屏后按 LCCC 表给 2–4 个下一词；离线，不发送文本</string>
+    <string name="handwriting_auto_commit_title">手写后直接上屏首选</string>
+    <string name="handwriting_auto_commit_note">按 msime 的叠写模式；关掉后在候选行点选，写错可撤销</string>
     <string name="learning_title">学习输入习惯</string>
     <string name="learning_note">常选的词和自己打的新词排在前面；私密输入框里不学</string>
     <string name="traditional_variant_title">繁体字形</string>

@@ -15,6 +15,9 @@ interface PanelActions {
 
     fun deleteBackward()
 
+    /** 手写底栏的回车。 */
+    fun enter()
+
     /** 候选展开里点了第 [index] 个候选。 */
     fun selectCandidate(index: Int)
 

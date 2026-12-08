@@ -118,7 +118,7 @@ class InputPanel(
             PanelKind.CANDIDATES -> CandidateGrid(context, palette, actions, header, settings.textSize.scale)
             PanelKind.CLIPBOARD, PanelKind.PHRASES -> ClipboardPanel(context, palette, actions, header, phrasesFirst = kind == PanelKind.PHRASES)
             PanelKind.PIECES -> PiecesPanel(context, palette, actions, header, text)
-            PanelKind.HANDWRITING -> HandwritingPanel(context, palette, actions)
+            PanelKind.HANDWRITING -> HandwritingPanel(context, palette, actions, settings.handwritingAutoCommit)
             // 语音面板带着回调，由 [openVoice] 盖上
             PanelKind.VOICE -> return
         }
@@ -132,8 +132,8 @@ class InputPanel(
     }
 
     private fun cover(kind: PanelKind, panel: View) {
-        // 手写需要尽量大的画布：面板临时占满 IME 可用高度，关掉后回到键盘高度。
-        stack.expand = kind == PanelKind.HANDWRITING
+        // 手写按 msime 的键盘内手写区处理，和键盘同高，不再临时撑满屏幕。
+        stack.expand = false
         stack.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         main.visibility = View.INVISIBLE
         panelView = panel

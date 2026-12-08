@@ -458,6 +458,8 @@ class KasmInputMethodService :
         composer.onKey(Key.Backspace)
     }
 
+    override fun enter() = composer.onKey(Key.Enter())
+
     override fun startResize() {
         closePanel()
         panel?.bar?.startResize()
