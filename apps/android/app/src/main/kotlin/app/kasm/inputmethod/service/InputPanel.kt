@@ -132,8 +132,8 @@ class InputPanel(
     }
 
     private fun cover(kind: PanelKind, panel: View) {
-        // 手写框透明地盖在整个输入页面之上；落笔、识别、上屏后再回到键盘。
-        stack.expand = kind == PanelKind.HANDWRITING
+        // 手写层只盖键盘区域，不铺满整页；背景透明，笔迹下面是当前键盘/页面。
+        stack.expand = false
         root.setBackgroundColor(if (kind == PanelKind.HANDWRITING) android.graphics.Color.TRANSPARENT else palette.board)
         stack.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         main.visibility = View.INVISIBLE
