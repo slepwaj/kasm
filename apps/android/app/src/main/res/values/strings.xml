@@ -226,6 +226,8 @@
     <string name="section_size">尺寸</string>
     <string name="height_title">键盘高度</string>
     <string name="height_note">也可以点工具栏的 ↕ 直接拖</string>
+    <string name="width_title">键盘宽度</string>
+    <string name="width_note">缩窄后两侧露出键盘底色，键位随宽度重排</string>
     <string name="fullscreen_title">全面屏适配</string>
     <string name="fullscreen_note">手势条那一截不留白，两个角各放一个键</string>
     <string name="bottom_left">左下角</string>

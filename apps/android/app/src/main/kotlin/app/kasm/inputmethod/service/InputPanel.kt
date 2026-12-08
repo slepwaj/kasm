@@ -48,6 +48,13 @@ class InputPanel(
     val bar = CandidateBarView(context, palette, settings.textSize.scale, stripSource, settings.toolbar, barListener)
     val keyboard = KeyboardView(context, palette, settings, keyboardListener)
 
+    /** 窄键盘时两侧留出键盘底色；键位和触摸区域按实际宽度重排。 */
+    private val keyboardHolder = FrameLayout(context).apply {
+        val inset = ((100 - settings.widthPercent) * context.resources.displayMetrics.widthPixels / 200)
+        setPadding(inset, 0, inset, 0)
+        addView(keyboard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
     init {
         refreshBackgrounds()
     }
@@ -70,7 +77,7 @@ class InputPanel(
         clipChildren = false
         clipToPadding = false
         addView(bar)
-        addView(keyboard)
+        addView(keyboardHolder)
     }
 
     private val stack = Stack(context, main).apply {

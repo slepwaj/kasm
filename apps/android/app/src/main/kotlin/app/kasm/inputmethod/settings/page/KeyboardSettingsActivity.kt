@@ -72,6 +72,12 @@ class KeyboardSettingsActivity : PageActivity() {
                     format = { "$it%" },
                 ) { prefs.edit().putInt(Settings.KEY_HEIGHT, it).apply() },
                 ui.divider(),
+                ui.slider(
+                    R.string.width_title, R.string.width_note,
+                    Settings.WIDTH_MIN, 100, settings.widthPercent, step = 1,
+                    format = { "$it%" },
+                ) { prefs.edit().putInt(Settings.KEY_WIDTH, it).apply() },
+                ui.divider(),
                 ui.toggle(R.string.fullscreen_title, R.string.fullscreen_note, settings.fullscreenAdapt) {
                     prefs.edit().putBoolean(Settings.KEY_FULLSCREEN, it).apply()
                     rebuild()

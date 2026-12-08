@@ -15,6 +15,8 @@ data class Settings(
     val layout: Layout,
     /** 键盘高度，相对缺省行高的百分比。 */
     val heightPercent: Int,
+    /** 键盘宽度，80–100%；窄键盘两侧露出键盘底色。 */
+    val widthPercent: Int,
     /** 全面屏适配：手势条那一截不留白，左右两个角放 [bottomLeft] / [bottomRight]。 */
     val fullscreenAdapt: Boolean,
     val bottomLeft: BottomAction,
@@ -102,6 +104,7 @@ data class Settings(
     companion object {
         const val KEY_LAYOUT = "layout"
         const val KEY_HEIGHT = "height_percent"
+        const val KEY_WIDTH = "width_percent"
         const val KEY_FULLSCREEN = "fullscreen_adapt"
         const val KEY_BOTTOM_LEFT = "bottom_left"
         const val KEY_BOTTOM_RIGHT = "bottom_right"
@@ -162,6 +165,7 @@ data class Settings(
 
         const val HEIGHT_MIN = 70
         const val HEIGHT_MAX = 150
+        const val WIDTH_MIN = 80
 
         fun preferences(context: Context): SharedPreferences =
             context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -198,6 +202,7 @@ data class Settings(
             return Settings(
                 layout = layout,
                 heightPercent = prefs.getInt(KEY_HEIGHT, 100).coerceIn(HEIGHT_MIN, HEIGHT_MAX),
+                widthPercent = prefs.getInt(KEY_WIDTH, 100).coerceIn(WIDTH_MIN, 100),
                 fullscreenAdapt = prefs.getBoolean(KEY_FULLSCREEN, true),
                 bottomLeft = BottomAction.of(prefs.getString(KEY_BOTTOM_LEFT, null), BottomAction.SWITCH_INPUT_METHOD),
                 bottomRight = BottomAction.of(prefs.getString(KEY_BOTTOM_RIGHT, null), BottomAction.VOICE),
