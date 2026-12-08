@@ -101,6 +101,8 @@ class HandwritingPanel(
             showStatus(context.getString(R.string.handwriting_unavailable))
             return
         }
+        // 识别成功后清掉这一轮笔迹，下一笔从空白开始；候选仍留在下面供点选。
+        canvasView.clear()
         showStatus("")
         values.forEachIndexed { index, value ->
             val button = label(context, value, 24f, palette.text).apply {
