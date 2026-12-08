@@ -16,6 +16,7 @@ import app.kasm.inputmethod.keyboard.BottomActionsView
 import app.kasm.inputmethod.keyboard.KeyboardView
 import app.kasm.inputmethod.panel.CatalogPanel
 import app.kasm.inputmethod.panel.FunctionPanel
+import app.kasm.inputmethod.panel.HandwritingPanel
 import app.kasm.inputmethod.panel.KeyboardPickerPanel
 import app.kasm.inputmethod.panel.PanelActions
 import app.kasm.inputmethod.panel.PanelKind
@@ -110,6 +111,7 @@ class InputPanel(
             PanelKind.CANDIDATES -> CandidateGrid(context, palette, actions, header, settings.textSize.scale)
             PanelKind.CLIPBOARD, PanelKind.PHRASES -> ClipboardPanel(context, palette, actions, header, phrasesFirst = kind == PanelKind.PHRASES)
             PanelKind.PIECES -> PiecesPanel(context, palette, actions, header, text)
+            PanelKind.HANDWRITING -> HandwritingPanel(context, palette, actions)
             // 语音面板带着回调，由 [openVoice] 盖上
             PanelKind.VOICE -> return
         }

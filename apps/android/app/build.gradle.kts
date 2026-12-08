@@ -83,6 +83,11 @@ kotlin {
     }
 }
 
+dependencies {
+    // 手写识别在本机跑，不把笔迹发网络；模型随 assets 分发。
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
+}
+
 // Rust 侧：cargo ndk 编出 libkasm_android.so，放进 jniLibs 源目录。要先 `cargo install cargo-ndk`。
 val cargoNdk by tasks.registering(Exec::class) {
     group = "kasm"

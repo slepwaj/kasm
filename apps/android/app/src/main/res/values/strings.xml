@@ -120,6 +120,11 @@
     <string name="custom_background_clear">清除自定义背景</string>
     <string name="custom_background_note">从本机选一张图片；键盘背景铺满整块键盘，键位皮肤在每个按键内裁切显示。原图超过 20 MB 或读不出来时不会保存。</string>
     <string name="custom_background_failed">图片读取失败</string>
+    <string name="handwriting_title">手写</string>
+    <string name="handwriting_hint">在下面写一个字，停笔后识别</string>
+    <string name="handwriting_clear">清空</string>
+    <string name="handwriting_recognizing">识别中…</string>
+    <string name="handwriting_unavailable">手写模型没有加载成功</string>
 
     <string name="section_layout">中文键盘</string>
     <string name="layout_qwerty">全键盘（26 键）</string>

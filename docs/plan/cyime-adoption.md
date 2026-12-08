@@ -18,6 +18,19 @@ CyIME 的外观不是只有主题色，还能选键帽形状。KASM 已加入「
 - `KeyPainter` 按形状取圆角
 - `AppearanceActivity` 增加选项
 
+### 手写：ochwpro P1
+
+已落地第一版：
+
+- 「手写」入口在功能面板（笔图标）；
+- `HandwritingPanel` 自绘画布，返回/清空；
+- `HandwritingEngine` 读 `assets/handwriting/ochwpro.onnx` + `char_index.json`；
+- 笔迹按 CyIME 的每笔 8 点、200×5 序列预处理；
+- 停笔 550 ms 后后台识别，结果只进候选行，点选上屏；
+- 模型随 APK 分发，离线运行。
+
+下一步：短词/连续写、候选重排、模型按需下载、独立推理进程。
+
 下一步外观项（按收益排）：
 
 1. 键帽材质/视觉样式（霓虹描边、流光玻璃、柔光、磨砂）——CyIME 的四种 visual style；
