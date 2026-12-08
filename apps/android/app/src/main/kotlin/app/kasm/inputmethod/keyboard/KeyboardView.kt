@@ -144,6 +144,14 @@ class KeyboardView(
             invalidate()
         }
 
+    /** 组句中：左边的大写键改成「分词」键，见 [KeyPainter.separatorShift]。 */
+    var composing: Boolean = false
+        set(value) {
+            field = value
+            painter.separatorShift = value
+            invalidate()
+        }
+
     /** 中英键上的当前语言与角上按一下切到的那种。 */
     var languageLabel: String
         get() = painter.languageLabel

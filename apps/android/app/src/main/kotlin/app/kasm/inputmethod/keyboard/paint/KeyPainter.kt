@@ -39,6 +39,10 @@ class KeyPainter(
         }
 
     var shift = ShiftState.OFF
+
+    /** 组句时 Shift 键改成手动分词键，见 [Composer]。 */
+    var separatorShift = false
+
     var chinese = true
 
     /** 中英键上的字（当前语言）与角上的小字（按一下切到的那种）。 */
@@ -57,7 +61,9 @@ class KeyPainter(
             canvas, bounds,
             when {
                 brand -> palette.brand
-                down || ((key == Key.Shift || (key as? Key.Letter)?.flickShift == true) && shift.on) -> palette.accent
+                down -> palette.accent
+                key == Key.Shift && separatorShift -> palette.functionalKey
+                (key == Key.Shift || (key as? Key.Letter)?.flickShift == true) && shift.on -> palette.accent
                 key.functional -> palette.functionalKey
                 else -> palette.surface
             },
@@ -79,6 +85,9 @@ class KeyPainter(
         ink.color = labelColor
         val label = label(key)
         when {
+            label.isEmpty() && key == Key.Shift && separatorShift ->
+                text(canvas, "分词", 10f, palette.text, bounds.centerX(), bounds.centerY())
+
             label.isEmpty() ->
                 KeyIcons.draw(canvas, key, bounds.centerX(), bounds.centerY(), 24 * density, ink, shift)
 

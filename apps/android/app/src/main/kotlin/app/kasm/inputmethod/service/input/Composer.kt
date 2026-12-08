@@ -255,8 +255,11 @@ class Composer(private val engine: Engine, private val host: Host) {
 
             Key.Separator -> if (composing && engine.ready && !directInput) apply(engine.push('\''.code))
 
-            // 拼音、日语组句里的大写字母另有含义，组句中只有英文能换大小写
-            Key.Shift -> if (!composing || english) toggleShift()
+            // 组句时大写键改成手动分词键；没在组句或英文模式仍切大小写
+            Key.Shift -> when {
+                composing && chinese && engine.ready && !directInput -> apply(engine.push('\''.code))
+                !composing || english -> toggleShift()
+            }
 
             Key.Backspace ->
                 if (composing) apply(engine.backspace()) else host.sendKey(KeyEvent.KEYCODE_DEL)

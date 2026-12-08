@@ -277,6 +277,7 @@ class KasmInputMethodService :
     override fun showComposition(preedit: String, candidates: List<Candidate>) {
         shownPreedit = preedit
         shownCandidates = candidates
+        panel?.keyboard?.composing = preedit.isNotEmpty()
         panel?.bar?.show(preedit, candidates)
         if (panel?.openPanel == PanelKind.CANDIDATES) {
             if (candidates.isEmpty()) closePanel() else panel?.showCandidates(preedit, candidates)
