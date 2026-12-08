@@ -65,6 +65,7 @@ class KasmInputMethodService :
     private lateinit var composer: Composer
     private var panel: InputPanel? = null
     private var associationPrefix = ""
+    private var associationWords: List<String> = emptyList()
 
     /** 当前输入框的回车键文字，见 [enterLabel]。 */
     private var enterLabel: String? = null
@@ -280,7 +281,10 @@ class KasmInputMethodService :
     override fun showComposition(preedit: String, candidates: List<Candidate>) {
         shownPreedit = preedit
         shownCandidates = candidates
-        if (preedit.isNotEmpty()) associationPrefix = ""
+        if (preedit.isNotEmpty()) {
+            associationPrefix = ""
+            associationWords = emptyList()
+        }
         panel?.keyboard?.composing = preedit.isNotEmpty()
         panel?.bar?.show(preedit, candidates)
         if (panel?.openPanel == PanelKind.CANDIDATES) {
@@ -361,6 +365,7 @@ class KasmInputMethodService :
 
     override fun onKey(key: Key) {
         panel?.bar?.clearAssociations()
+        associationWords = emptyList()
         composer.onKey(key)
     }
 
@@ -394,6 +399,7 @@ class KasmInputMethodService :
     override fun onCommitted(text: String) {
         if (panel?.settings?.association == false) {
             associationPrefix = ""
+            associationWords = emptyList()
             panel?.bar?.clearAssociations()
             return
         }
@@ -401,16 +407,19 @@ class KasmInputMethodService :
             associationPrefix = (associationPrefix + text).takeLast(4)
             AssociationEngine.warmUp(this)
             panel?.bar?.post {
-                panel?.bar?.showAssociations(AssociationEngine.predict(associationPrefix))
+                val words = AssociationEngine.predict(associationPrefix)
+                associationWords = words
+                panel?.bar?.showAssociations(words)
             }
         } else if (text.isNotEmpty()) {
             associationPrefix = ""
+            associationWords = emptyList()
             panel?.bar?.clearAssociations()
         }
     }
 
     override fun onAssociation(index: Int) {
-        val word = associationPrefix.let { AssociationEngine.predict(it, 4).getOrNull(index) } ?: return
+        val word = associationWords.getOrNull(index) ?: return
         composer.commitPanelText(word)
     }
 
@@ -444,6 +453,7 @@ class KasmInputMethodService :
 
     override fun deleteBackward() {
         associationPrefix = ""
+        associationWords = emptyList()
         panel?.bar?.clearAssociations()
         composer.onKey(Key.Backspace)
     }
