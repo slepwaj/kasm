@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +22,8 @@ import app.kasm.inputmethod.handwriting.HandwritingEngine
 import app.kasm.inputmethod.handwriting.HandwritingInk
 import app.kasm.inputmethod.handwriting.InkPoint
 import app.kasm.inputmethod.keyboard.Haptics
+import app.kasm.inputmethod.settings.Settings
+import app.kasm.inputmethod.theme.CustomBackground
 import app.kasm.inputmethod.theme.Palette
 
 /**
@@ -214,6 +217,10 @@ class HandwritingPanel(
             textSize = 13f * density
             textAlign = Paint.Align.CENTER
         }
+        private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val backgroundSource = Rect()
+        private val backgroundDestination = RectF()
+        private val backgroundBitmap = CustomBackground.load(context, Settings.KEY_KEYBOARD_BACKGROUND)
         private val grid = RectF()
         private val path = Path()
         private var lastWidth = 0
@@ -250,7 +257,20 @@ class HandwritingPanel(
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            // 透明手写层：不画卡片、不画辅助线、不画中心提示，只留笔迹。
+            // 透明手写层：优先铺用户给键盘选的背景图；没有图就完全透明。
+            backgroundBitmap?.let { bitmap ->
+                if (width > 0 && height > 0) {
+                    val scale = maxOf(width.toFloat() / bitmap.width, height.toFloat() / bitmap.height)
+                    val sourceWidth = (width / scale).coerceAtMost(bitmap.width.toFloat())
+                    val sourceHeight = (height / scale).coerceAtMost(bitmap.height.toFloat())
+                    val left = (bitmap.width - sourceWidth) / 2f
+                    val top = (bitmap.height - sourceHeight) / 2f
+                    backgroundSource.set(left.toInt(), top.toInt(), (left + sourceWidth).toInt(), (top + sourceHeight).toInt())
+                    backgroundDestination.set(0f, 0f, width.toFloat(), height.toFloat())
+                    canvas.drawBitmap(bitmap, backgroundSource, backgroundDestination, backgroundPaint)
+                }
+            }
+            // 不画卡片、不画辅助线、不画中心提示，只留笔迹。
             grid.set(0f, 0f, width.toFloat(), height.toFloat())
             for (points in ink.strokes()) {
                 if (points.isEmpty()) continue
