@@ -265,7 +265,7 @@
     <string name="association_title">本地联想</string>
     <string name="association_note">上屏后按 LCCC 表给 2–4 个下一词；离线，不发送文本</string>
     <string name="handwriting_auto_commit_title">手写后直接上屏首选</string>
-    <string name="handwriting_auto_commit_note">按 msime 的叠写模式；关掉后在候选行点选，写错可撤销</string>
+    <string name="handwriting_auto_commit_note">默认关：识别后先在候选框点选；打开后按 msime 叠写直接上屏</string>
     <string name="learning_title">学习输入习惯</string>
     <string name="learning_note">常选的词和自己打的新词排在前面；私密输入框里不学</string>
     <string name="traditional_variant_title">繁体字形</string>

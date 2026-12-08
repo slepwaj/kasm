@@ -253,11 +253,6 @@ class HandwritingPanel(
             val radius = dp(10).toFloat()
             canvas.drawRoundRect(grid, radius, radius, card)
             canvas.drawRoundRect(grid, radius, radius, guide)
-            // msime 的十字辅助线；只做提示，不限制书写。
-            val cx = grid.centerX()
-            val cy = grid.centerY()
-            canvas.drawLine(cx, grid.top, cx, grid.bottom, guide)
-            canvas.drawLine(grid.left, cy, grid.right, cy, guide)
             for (points in ink.strokes()) {
                 if (points.isEmpty()) continue
                 path.rewind()

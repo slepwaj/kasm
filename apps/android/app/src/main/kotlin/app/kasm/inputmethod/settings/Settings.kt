@@ -248,7 +248,7 @@ data class Settings(
                 ),
                 englishCandidates = prefs.getBoolean(KEY_ENGLISH_CANDIDATES, true),
                 association = prefs.getBoolean(KEY_ASSOCIATION, true),
-                handwritingAutoCommit = prefs.getBoolean(KEY_HANDWRITING_AUTO_COMMIT, true),
+                handwritingAutoCommit = prefs.getBoolean(KEY_HANDWRITING_AUTO_COMMIT, false),
                 glossFill = prefs.getBoolean(KEY_GLOSS_FILL, false),
                 cloudPredict = prefs.getBoolean(KEY_CLOUD_PREDICT, false),
                 cloudWifiOnly = prefs.getBoolean(KEY_CLOUD_WIFI_ONLY, true),
