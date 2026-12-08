@@ -125,6 +125,7 @@ class KeyPainter(
                     is Key.Letter -> 22f
                     is Key.Text -> 20f
                     is Key.Space -> 13f
+                    Key.Separator -> 11f
                     else -> 15f
                 }
                 text(canvas, label, size, if (key is Key.Space) palette.faint else ink.color, bounds.centerX(), bounds.centerY())

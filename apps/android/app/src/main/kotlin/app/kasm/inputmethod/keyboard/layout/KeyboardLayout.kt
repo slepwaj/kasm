@@ -45,21 +45,28 @@ object KeyboardLayout {
     private fun letters(row: String, hints: String) = row.zip(hints) { char, hint -> Key.Letter(char, hint.toString()) }
 
     /** 底排：两个切换键、逗号、空格、句号、中英、回车。中文的逗号句号走 Core 的标点转换（[fullWidth] 只管键上印什么）。 */
-    private fun bottomRow(first: Key, second: Key, chinese: Boolean, fullWidth: Boolean = true) = listOf(
-        first,
-        second,
-        if (chinese) punct('，', fullWidth) else Key.Text(","),
-        Key.Space(),
-        if (chinese) punct('。', fullWidth) else Key.Text("."),
-        Key.Language,
-        Key.Enter(),
-    )
+    private fun bottomRow(first: Key, second: Key, chinese: Boolean, fullWidth: Boolean = true, separator: Boolean = chinese) = buildList {
+        add(first)
+        add(second)
+        add(if (chinese) punct('，', fullWidth) else Key.Text(","))
+        if (separator) add(Key.Separator)
+        add(Key.Space(if (separator) 2.75f else 3f))
+        add(if (chinese) punct('。', fullWidth) else Key.Text("."))
+        add(Key.Language)
+        add(Key.Enter(if (separator) 1.5f else 1.75f))
+    }
 
     /** 中文底排：「符」进分类符号面板；英文底排：「!?#」进常用符号页；「123」都进数字键盘。 */
-    private fun lettersBottom(chinese: Boolean, fullWidth: Boolean = true) = if (chinese) {
-        bottomRow(Key.Symbols("符", 1.25f), Key.NumberPage("123"), chinese = true, fullWidth)
+    private fun lettersBottom(chinese: Boolean, fullWidth: Boolean = true, separator: Boolean = chinese) = if (chinese) {
+        bottomRow(
+            Key.Symbols("符", if (separator) 1f else 1.25f),
+            Key.NumberPage("123"),
+            chinese = true,
+            fullWidth,
+            separator,
+        )
     } else {
-        bottomRow(Key.SymbolPage("!?#", 1.25f), Key.NumberPage("123"), chinese = false)
+        bottomRow(Key.SymbolPage("!?#", 1.25f), Key.NumberPage("123"), chinese = false, fullWidth, separator = false)
     }
 
     fun qwerty(chinese: Boolean, japanese: Boolean = false, fullWidth: Boolean = true): List<List<Key>> = if (japanese) {
@@ -166,7 +173,7 @@ object KeyboardLayout {
         listOf(Key.Digit('1', "分词"), Key.Digit('2', "ABC"), Key.Digit('3', "DEF"), Key.Backspace),
         listOf(Key.Digit('4', "GHI"), Key.Digit('5', "JKL"), Key.Digit('6', "MNO"), Key.Clear),
         listOf(Key.Digit('7', "PQRS"), Key.Digit('8', "TUV"), Key.Digit('9', "WXYZ"), Key.Text("0", 1.5f)),
-        lettersBottom(chinese = true, fullWidth),
+        lettersBottom(chinese = true, fullWidth, separator = false),
     )
 
     /** 数字键盘左列的符号，可以上下拖（与九宫格拼音列同一个控件）。 */

@@ -74,6 +74,9 @@ sealed class Key(val label: String, val weight: Float = 1f) {
     /** 空格；数字键盘上的窄一些。 */
     class Space(weight: Float = 3f) : Key("KASM", weight)
 
+    /** 手动分词：组句中插入一个音节边界（与 `'` 相同），不选词、不上屏。 */
+    data object Separator : Key("分词", 0.75f)
+
     class Enter(weight: Float = 1.75f) : Key("", weight)
 
     /** 打开分类符号面板（中文底排的「符」、英文符号页的「更多」）。 */
@@ -104,6 +107,7 @@ sealed class Key(val label: String, val weight: Float = 1f) {
     val functional: Boolean
         get() = this is Shift || this is Backspace || this is Symbols || this is SymbolPage ||
             this is NumberPage || this is Letters || this is IpaPage || this is IpaAction || this is GcrTone || this is Language || this is Clear ||
+            this is Separator ||
             (this is Digit && digit == '1')
 
     /** 按下时弹气泡的键。 */
